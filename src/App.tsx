@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, useSearchParams } from "react-router";
-import { getAnimeSearch, getTopRatedAnimes, getTopPopularAnimes, getSeasonNow, getSeasonAnimes } from "./services/jikan";
+import {
+  getAnimeSearch,
+  getTopRatedAnimes,
+  getTopPopularAnimes,
+  getSeasonNow,
+  getSeasonAnimes,
+} from "./services/jikan";
 import { useAuth } from "./hooks/useAuth";
 import { useToast } from "./hooks/useToast";
 import { handleGetMyList } from "./services/myList";
@@ -179,22 +185,7 @@ function App() {
       <ScrollToTop />
       <Header />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage
-              topRatedAnimes={topRatedAnimes}
-              airingAnimes={airingAnimes}
-              seasonAnimes={seasonAnimes}
-              topPopularAnimes={topPopularAnimes}
-              isLoadingTopRated={isLoadingTopRated}
-              isLoadingAiring={isLoadingAiring}
-              isLoadingSeason={isLoadingSeason}
-              isLoadingTopPopular={isLoadingTopPopular}
-              toast={toast}
-            />
-          }
-        />
+        <Route path="/" element={<HomePage />} />
         <Route
           path="/search"
           element={

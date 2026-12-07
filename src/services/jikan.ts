@@ -93,12 +93,12 @@ export async function getAnimeSearch({
 export async function getTopRatedAnimes({
   type,
   genre,
-  sortDesc,
+  sort = "desc",
   page,
 }: {
   type: string;
   genre: string;
-  sortDesc: string;
+  sort: string;
   page: string;
 }) {
   const res = await axios.get<TopRatedAnimes>(`${TENRAI_BASE_URL}/anime`, {
@@ -109,7 +109,7 @@ export async function getTopRatedAnimes({
       max_score: 10,
       min_score: 0.001,
       genres: genre,
-      sort: sortDesc,
+      sort: sort,
       page: page,
       limit: 10,
     },
@@ -123,14 +123,14 @@ export async function getTopPopularAnimes({
   endDate,
   type,
   genre,
-  sortAsc,
+  sort = "asc",
   page,
 }: {
   startDate: string;
   endDate: string;
   type: string;
   genre: string;
-  sortAsc: string;
+  sort: string;
   page: string;
 }) {
   let finalStartDate = "";
@@ -147,7 +147,7 @@ export async function getTopPopularAnimes({
       end_date: finalEndDate,
       type: type,
       genres: genre,
-      sort: sortAsc,
+      sort: sort,
       page: page,
       limit: 25,
     },
@@ -185,7 +185,7 @@ export async function getSeasonAnimes({
   type,
   page,
 }: {
-  year: string;
+  year: string | number;
   season: string;
   type: string;
   page: string;
