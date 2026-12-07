@@ -1,22 +1,31 @@
+import type { Anime } from "@/types/anime";
+import type { AnimeRecommendation } from "@/types/animeRecommendation";
+import type { SearchAnime } from "@/types/searchAnime";
+import type { Producer } from "@/types/producer";
+import type { ProducerAnimes } from "@/types/producerAnimes";
+import type { SeasonAnimes } from "@/types/seasonAnimes";
+import type { SeasonNowAnimes } from "@/types/seasonNowAnimes";
+import type { TopPopularAnimes } from "@/types/topPopularAnimes";
+import type { TopRatedAnimes } from "@/types/topRatedAnimes";
 import axios from "axios";
 
 const TENRAI_BASE_URL = "https://api.tenrai.org/v1";
 
-export async function getAnime(id: string) {
-  const response = await axios.get(`${TENRAI_BASE_URL}/anime/${id}/full`);
-  return response.data;
+export async function getAnime(id: number) {
+  const res = await axios.get<Anime>(`${TENRAI_BASE_URL}/anime/${id}/full`);
+  return res.data;
 }
 
-export async function getAnimeRecommenations(id: string) {
-  const response = await axios.get(
+export async function getAnimeRecommenations(id: number) {
+  const res = await axios.get<AnimeRecommendation[]>(
     `${TENRAI_BASE_URL}/anime/${id}/recommendations`,
   );
-  return response.data;
+  return res.data;
 }
 
-export async function getProducer(id: string) {
-  const response = await axios.get(`${TENRAI_BASE_URL}/producers/${id}`);
-  return response.data;
+export async function getProducer(id: number) {
+  const res = await axios.get<Producer>(`${TENRAI_BASE_URL}/producers/${id}`);
+  return res.data;
 }
 
 export async function getProducerAnimes({
@@ -27,14 +36,14 @@ export async function getProducerAnimes({
   sort,
   page,
 }: {
-  id: string;
+  id: number;
   type: string;
   genre: string;
   orderBy: string;
   sort: string;
   page: string;
 }) {
-  const response = await axios.get(`${TENRAI_BASE_URL}/anime`, {
+  const res = await axios.get<ProducerAnimes>(`${TENRAI_BASE_URL}/anime`, {
     params: {
       producers: id,
       type: type,
@@ -46,7 +55,7 @@ export async function getProducerAnimes({
     },
   });
 
-  return response.data;
+  return res.data;
 }
 
 export async function getAnimeSearch({
@@ -66,7 +75,7 @@ export async function getAnimeSearch({
     return;
   }
 
-  const response = await axios.get(`${TENRAI_BASE_URL}/anime`, {
+  const res = await axios.get<SearchAnime>(`${TENRAI_BASE_URL}/anime`, {
     params: {
       sfw: true,
       q: query,
@@ -78,7 +87,7 @@ export async function getAnimeSearch({
     },
   });
 
-  return response.data;
+  return res.data;
 }
 
 export async function getTopRatedAnimes({
@@ -92,7 +101,7 @@ export async function getTopRatedAnimes({
   sortDesc: string;
   page: string;
 }) {
-  const response = await axios.get(`${TENRAI_BASE_URL}/anime`, {
+  const res = await axios.get<TopRatedAnimes>(`${TENRAI_BASE_URL}/anime`, {
     params: {
       sfw: true,
       type: type,
@@ -106,7 +115,7 @@ export async function getTopRatedAnimes({
     },
   });
 
-  return response.data;
+  return res.data;
 }
 
 export async function getTopPopularAnimes({
@@ -130,7 +139,7 @@ export async function getTopPopularAnimes({
   if (startDate) finalStartDate = `${startDate}-01-01`;
   if (endDate) finalEndDate = `${endDate}-06-30`;
 
-  const response = await axios.get(`${TENRAI_BASE_URL}/anime`, {
+  const res = await axios.get<TopPopularAnimes>(`${TENRAI_BASE_URL}/anime`, {
     params: {
       sfw: true,
       order_by: "popularity",
@@ -144,7 +153,7 @@ export async function getTopPopularAnimes({
     },
   });
 
-  return response.data;
+  return res.data;
 }
 
 export async function getSeasonNow({
@@ -154,17 +163,20 @@ export async function getSeasonNow({
   type: string;
   page: string;
 }) {
-  const response = await axios.get(`${TENRAI_BASE_URL}/seasons/now`, {
-    params: {
-      sfw: true,
-      continuing: true,
-      filter: type,
-      page: page,
-      limit: 25,
+  const res = await axios.get<SeasonNowAnimes>(
+    `${TENRAI_BASE_URL}/seasons/now`,
+    {
+      params: {
+        sfw: true,
+        continuing: true,
+        filter: type,
+        page: page,
+        limit: 25,
+      },
     },
-  });
+  );
 
-  return response.data;
+  return res.data;
 }
 
 export async function getSeasonAnimes({
@@ -178,7 +190,7 @@ export async function getSeasonAnimes({
   type: string;
   page: string;
 }) {
-  const response = await axios.get(
+  const res = await axios.get<SeasonAnimes>(
     `${TENRAI_BASE_URL}/seasons/${year}/${season}`,
     {
       params: {
@@ -190,5 +202,5 @@ export async function getSeasonAnimes({
     },
   );
 
-  return response.data;
+  return res.data;
 }
