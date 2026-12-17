@@ -1,35 +1,60 @@
+import { useEffect } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
+import { useInView } from "react-intersection-observer";
+import { getSeasonNow } from "@/services/jikan";
+import type { Anime } from "@/types/anime";
 import ContentHeader from "../components/PageContent/ContentHeader";
 import AnimeGrid from "../components/PageContent/AnimeGrid";
-import Pagination from "../components/PageContent/Pagination";
 import TypeFilter from "../components/Filters/TypeFilter";
 import LoadingGrid from "../components/Loading/LoadingGrid";
 import Toast from "../components/Toast/Toast";
 import "./AiringPage.css";
 
-function AiringPage({ airingAnimes, setSearchParams, type, page, isLoadingAiring, toast }) {
-  function handleType(newType) {
-    setSearchParams({
-      type: newType,
-      page: 1,
-    });
-  }
+function AiringPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filter = searchParams.get("filter") ?? "";
 
-  function handlePage(newPage) {
-    setSearchParams({
-      type: type,
-      page: newPage,
-    });
-  }
+  const seasonNowAnimes = useInfiniteQuery({
+    queryKey: ["GET_SEASON_NOW_ANIMES", filter],
+    queryFn: ({ pageParam }) => getSeasonNow({ filter, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      lastPage.pagination?.has_next_page ? lastPageParam + 1 : undefined,
+  });
+
+  const animes: Anime[] =
+    seasonNowAnimes.data?.pages.flatMap((page) => page.data) ?? [];
+
+  const { ref, inView } = useInView();
+
+  useEffect(() => {
+    if (inView && seasonNowAnimes.hasNextPage) {
+      seasonNowAnimes.fetchNextPage();
+    }
+  }, [inView, seasonNowAnimes]);
 
   return (
     <main className="airing-page">
       <ContentHeader
         title="Airing Animes"
-        filters={<TypeFilter type={type} handleType={handleType} />}
+        filters={
+          <TypeFilter filter={filter} setSearchParams={setSearchParams} />
+        }
       />
-      {isLoadingAiring ? <LoadingGrid /> : <AnimeGrid items={airingAnimes?.data} />}
-      <Pagination animes={airingAnimes} page={page} handlePage={handlePage} />
-      {toast && <Toast message={toast.message} />}
+
+      {seasonNowAnimes.isPending ? (
+        <LoadingGrid />
+      ) : (
+        <>
+          <AnimeGrid items={animes} />
+          <div ref={ref}></div>
+        </>
+      )}
+
+      {seasonNowAnimes.isError && (
+        <Toast message={seasonNowAnimes.error.message} />
+      )}
     </main>
   );
 }

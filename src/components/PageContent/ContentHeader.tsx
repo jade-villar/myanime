@@ -1,8 +1,14 @@
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { Link, useMatch } from "react-router";
 import "./ContentHeader.css";
 
-function ContentHeader({ title, filters, link }) {
+type ContentHeaderProps = {
+  title: string;
+  filters?: JSX.Element;
+  link: string;
+};
+
+function ContentHeader({ title, filters, link }: ContentHeaderProps) {
   const [showFilters, setShowFilters] = useState(false);
 
   const homeMatch = useMatch("/");
@@ -21,14 +27,21 @@ function ContentHeader({ title, filters, link }) {
   return (
     <section className="content-header">
       <div className="content-header__main">
-        <p className={`content-header__title ${isSmallTitle ? "content-header__title--small" : ""}`}>
+        <p
+          className={`content-header__title ${isSmallTitle ? "content-header__title--small" : ""}`}
+        >
           {title}
         </p>
         {showMoreLink ? (
-          <Link to={link} className="content-header__link">More</Link>
+          <Link to={link} className="content-header__link">
+            More
+          </Link>
         ) : (
           showFilterButton && (
-            <button className="content-header__filter-btn" onClick={toggleFilters}>
+            <button
+              className="content-header__filter-btn"
+              onClick={toggleFilters}
+            >
               <img className="content-header__filter-icon" src="/filter.svg" />
             </button>
           )

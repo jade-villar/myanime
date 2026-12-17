@@ -1,14 +1,22 @@
+import type { SetURLSearchParams } from "react-router";
 import "./Filter.css";
 
-function TypeFilter({ type, handleType }) {
+type TypeFilterProps = {
+  filter: string;
+  setSearchParams: SetURLSearchParams;
+};
+
+function TypeFilter({ filter, setSearchParams }: TypeFilterProps) {
   return (
     <div className="filter">
-      <label className="filter__label" htmlFor="type">Type</label>
+      <label className="filter__label" htmlFor="type">
+        Type
+      </label>
       <select
         className="filter__select"
         id="type"
-        value={type}
-        onChange={(event) => handleType(event.target.value)}
+        value={filter}
+        onChange={(event) => setSearchParams({ filter: event.target.value })}
       >
         <option value="">Any</option>
         <option value="tv">TV</option>

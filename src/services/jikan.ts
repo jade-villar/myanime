@@ -157,11 +157,11 @@ export async function getTopPopularAnimes({
 }
 
 export async function getSeasonNow({
-  type,
+  filter,
   page,
 }: {
-  type: string;
-  page: string;
+  filter: string;
+  page: number;
 }) {
   const res = await axios.get<SeasonNowAnimes>(
     `${TENRAI_BASE_URL}/seasons/now`,
@@ -169,7 +169,7 @@ export async function getSeasonNow({
       params: {
         sfw: true,
         continuing: true,
-        filter: type,
+        filter: filter,
         page: page,
         limit: 25,
       },

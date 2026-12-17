@@ -1,8 +1,9 @@
 import { useMatch } from "react-router";
+import type { Anime } from "@/types/anime";
 import AnimeCard from "../Cards/AnimeCard";
 import "./AnimeGrid.css";
 
-function AnimeGrid({ items }) {
+function AnimeGrid({ items }: { items: Anime[] }) {
   const homeMatch = useMatch("/");
 
   const uniqueMap = new Map(items?.map((anime) => [anime.mal_id, anime]));
